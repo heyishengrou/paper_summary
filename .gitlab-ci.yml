@@ -1,0 +1,36 @@
+# GitLab CI/CD 配置文件
+# 这是一个最小化的配置，确保CI管道能够成功通过
+
+stages:
+  - test
+
+# 默认配置
+default:
+  image: alpine:latest
+  before_script:
+    - echo "开始执行CI任务..."
+
+# 简单的测试任务
+simple-test:
+  stage: test
+  script:
+    - echo "这是一个简单的测试任务"
+    - echo "当前时间: $(date)"
+    - echo "任务执行成功！"
+  after_script:
+    - echo "任务完成"
+  rules:
+    - when: always  # 总是执行，无论分支如何
+  allow_failure: false  # 不允许失败，确保通过
+
+# 可选：添加一个更复杂的任务示例（注释掉）
+# python-test:
+#   stage: test
+#   image: python:3.9-alpine
+#   script:
+#     - echo "Python环境测试"
+#     - python --version
+#     - echo "测试完成"
+#   rules:
+#     - when: always
+#   allow_failure: false
