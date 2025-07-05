@@ -1,0 +1,6 @@
+papers/*
+summary/*
+
+.env
+
+__pycache__/
