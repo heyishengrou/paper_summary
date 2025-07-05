@@ -1,6 +1,7 @@
 # GitLab CI/CD 配置文件
 # 这是一个最小化的配置，确保CI管道能够成功通过
 
+
 stages:
   - test
 
