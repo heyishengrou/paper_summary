@@ -255,9 +255,9 @@ class PaperProcessor:
             return text
     ## valuable
     async def chat_response(self, 
-                             file_path: Union[str, Path], 
-                             prompt: str,
-                             ):
+                            prompt: str,
+                            file_path: Path = None,                           
+                            ):
         """
         使用DeepSeek回答问题
         
@@ -290,10 +290,10 @@ class PaperProcessor:
                 page = await browser.new_page(storage_state=str(self.state_file))
                 
                 await page.goto(self.page_url)
-                
-                # 上传文件
-                file_chooser = page.locator('input[type="file"]')
-                await file_chooser.set_input_files(str(file_path))
+                if file_path is not None:               
+                    # 上传文件
+                    file_chooser = page.locator('input[type="file"]')
+                    await file_chooser.set_input_files(str(file_path))
                 
                 # 输入提示词
                 input_box = 'textarea'
@@ -383,7 +383,7 @@ class PaperProcessor:
             
             prompt = custom_prompt or f'请详细总结这份关于{file_path.name}的PDF文档，包括标题以及论文的关键信息，注意如果文章题目是英文则保留英文，如果中文则是中文，将文章中所用到的股票因子作为关键词，放在第一部分，之后提取关键信息、主要论点和任何重要的图表数据，并且需要保留重要的公式。请用清晰，简洁的结构化格式输出。整个文档要以markdown代码的形式生成'
             
-            summary = await self.chat_response(file_path, prompt)
+            summary = await self.chat_response(prompt,file_path)
             
             if summary:
                 # 检查并修正Markdown格式
@@ -509,7 +509,7 @@ class PaperProcessor:
             print("错误: 未找到登录状态文件，请先执行登录")
             return None
         print("检查登陆状态成功")
-        summary = await self.chat_response(article_path,prompt)
+        summary = await self.chat_response(prompt,article_path)
         formatted_summary = self.check_markdown_format(summary)
                 
         # 保存总结文件

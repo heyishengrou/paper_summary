@@ -1,93 +1,192 @@
-# Paper_Summary2
+# Paper_Summary
 
+这是一个可以批量帮你使用大模型帮你总结论文的包，目前支持的大模型只有deepseek，后续会更新其他的大模型
 
+## 🚀 安装和依赖
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin http://git.trader.com/trader/experiment/panwen/paper_summary2.git
-git branch -M main
-git push -uf origin main
+### 核心依赖
+```bash
+pip install playwright openai python-dotenv pathlib
 ```
 
-## Integrate with your tools
+### 开发和测试依赖
+```bash
+pip install pytest>=7.0.0 pytest-asyncio>=0.21.0 pytest-mock>=3.10.0 pytest-cov>=4.0.0
+```
 
-- [ ] [Set up project integrations](http://git.trader.com/trader/experiment/panwen/paper_summary2/-/settings/integrations)
+### 初始化Playwright（首次使用）
+```bash
+playwright install
+```
 
-## Collaborate with your team
+## 📁 项目结构
+paper_summary2/
+├── paper_processor.py # 核心处理器类
+├── papers/ # 论文文件存放目录
+├── summary/ # 生成的总结文件目录
+├── papers_info.json # 论文信息目录
+├── deepseek_login_state.json # 登录状态保存文件
+├── pipline.py # 简化的批处理脚本
+├── test_paper_processor.py # 测试文件
+└── README.md # 项目说明文档
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+## 📖 快速开始
 
-## Test and Deploy
+### 步骤1: 初始化处理器
 
-Use the built-in continuous integration in GitLab.
+```python
+import asyncio
+from paper_processor import PaperProcessor
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# 创建处理器实例
+processor = PaperProcessor(
+    model="deepseek",  
+    api_key="your_api_key_here",
+    papers_folder="papers",      # 可选，默认为"papers"
+    summary_folder="summary",    # 可选，默认为"summary"
+    working_dir=None            # 可选，默认为当前目录
+)
+```
 
-***
+### 步骤2: 保存登录状态
 
-# Editing this README
+```python
+# 首次使用需要保存登录状态
+await processor.save_login_state()
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+> **注意**: 这一步会打开浏览器窗口，请按提示完成登录，然后在终端按回车继续。
 
-## Suggestions for a good README
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+将你的PDF论文文件放入`papers`文件夹，然后运行：
 
-## Name
-Choose a self-explaining name for your project.
+```python
+# 使用默认提示词进行批量处理
+await processor.workflow()
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+# 或使用自定义提示词
+custom_prompt = """
+请详细分析这篇论文，重点关注：
+1. 研究方法和实验设计
+2. 主要发现和结论
+3. 创新点和贡献
+4. 相关的技术指标和数据
+请以结构化的markdown格式输出。
+"""
+await processor.workflow(custom_prompt=custom_prompt)
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+这里默认的prompt是
+```python
+prompt = '请详细总结这份关于{file_path.name}的PDF文档，包括标题以及论文的关键信息，注意如果文章题目是英文则保留英文，如果中文则是中文，将文章中所用到的股票因子作为关键词，放在第一部分，之后提取关键信息、主要论点和任何重要的图表数据，并且需要保留重要的公式。请用清晰，简洁的结构化格式输出。整个文档要以markdown代码的形式生成'
+```
+如果不需要更改，则不需要传入prompt，直接运行`asyncio.run(processor.workflow())`即可
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+最终的结果会出存在`summary`文件夹中，`summary`的目录则在project下`papers_info.json`
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Step 4 添加单独一篇文章
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+如果想处理单独的一篇文章而不运行整个`papers`文件夹中的内容，可以运行
+```python
+asyncio.run(processor.add_article("path_to_your_article"))
+```
+这样会调用模型单独提取这一篇的文章，然后添加进`papers_info.json`的目录中，文章的总结也会被添加进`summary`中
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 步骤5: 与AI直接对话
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```python
+# 不上传文件的对话
+response = await processor.chat_response(
+    prompt="请解释什么是量化投资？"
+)
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# 上传文件并询问
+response = await processor.chat_response(
+    prompt="这篇论文的主要创新点是什么？", 
+    file_path="path/to/paper.pdf"
+)
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### 完整工作流程示例
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```python
+import asyncio
+from paper_processor import PaperProcessor
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+async def main():
+    # 初始化
+    processor = PaperProcessor(
+        model="deepseek",
+        api_key="your_deepseek_api_key"
+    )
+    
+    # 首次使用：保存登录状态
+    # await processor.save_login_state()
+    
+    # 检查登录状态
+    if not processor.check_login_state():
+        print("需要重新登录")
+        await processor.save_login_state()
+    
+    # 批量处理papers文件夹中的所有论文
+    success = await processor.workflow()
+    
+    if success:
+        print("所有论文处理完成！")
+        print("查看summary文件夹获取总结结果")
+        print("查看papers_info.json获取目录信息")
+    
+if __name__ == "__main__":
+    asyncio.run(main())
+```
 
-## License
-For open source projects, say how it is licensed.
+### 简化使用方式
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+如果你只想快速开始，可以直接运行提供的pipeline脚本：
+
+```bash
+python pipline.py
+
+```
+
+## 📋 输出格式
+
+### 论文总结文件
+- 位置: `summary/` 文件夹
+- 格式: Markdown (.md)
+- 内容: 结构化的论文摘要，包含关键词、主要观点、公式等
+
+### 论文目录文件
+- 文件名: `papers_info.json`
+- 格式: JSON数组
+- 结构示例:
+```json
+[
+  {
+    "Title": "论文标题",
+    "Keyword": ["关键词1", "关键词2", "关键词3"],
+    "filename": "原始文件名.pdf"
+  }
+]
+```
+
+## ⚠️ 注意事项
+
+1. **文件命名**: 建议使用英文文件名，避免特殊字符
+2. **网络连接**: 确保网络稳定，处理过程需要与AI服务通信
+3. **API限制**: 注意API调用频率限制，大批量处理时可能需要适当延迟
+4. **文件格式**: 目前主要支持PDF格式的论文文件
+5. **登录状态**: 登录状态文件包含敏感信息，不要提交到版本控制系统
+
+## 🔧 开发和测试
+
+### 运行测试
+```bash
+# 运行所有测试
+python run_tests.py
+```
+
+
+            
+
+
