@@ -4,7 +4,9 @@ import os
 
 # 获取脚本所在目录并定义保存会话状态的文件路径
 script_dir = os.path.dirname(os.path.abspath(__file__))
-STATE_FILE = os.path.join(script_dir, "deepseek_login_state.json")
+project_root_dir = os.path.dirname(script_dir)
+
+STATE_FILE = os.path.join(project_root_dir, "data", "deepseek_login_state.json")
 
 async def save_login_state():
     """

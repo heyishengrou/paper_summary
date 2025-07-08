@@ -42,9 +42,6 @@ from paper_processor import PaperProcessor
 processor = PaperProcessor(
     model="deepseek",  
     api_key="your_api_key_here",
-    papers_folder="papers",      # 可选，默认为"papers"
-    summary_folder="summary",    # 可选，默认为"summary"
-    working_dir=None            # 可选，默认为当前目录
 )
 ```
 
@@ -175,7 +172,6 @@ python pipline.py
 1. **文件命名**: 建议使用英文文件名，避免特殊字符
 2. **网络连接**: 确保网络稳定，处理过程需要与AI服务通信
 3. **API限制**: 注意API调用频率限制，大批量处理时可能需要适当延迟
-4. **文件格式**: 目前主要支持PDF格式的论文文件
 5. **登录状态**: 登录状态文件包含敏感信息，不要提交到版本控制系统
 
 ## 🔧 开发和测试

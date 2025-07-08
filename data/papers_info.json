@@ -1,0 +1,40 @@
+[
+  {
+    "Title": "LLMFactor: Extracting Profitable Factors through Prompts for Explainable Stock Movement Prediction",
+    "Keyword": [
+      "LLMFactor",
+      "stock movement prediction",
+      "factor extraction",
+      "Sequential KnowledgeGuided Prompting",
+      "SKGP"
+    ],
+    "filename": "24061svdfsvvs0811v1.pdf"
+  },
+  {
+    "Title": "Unleashing the behavioral factors affecting the decision making of Chinese investors in stock markets",
+    "Keyword": [
+      "行为金融因素",
+      "股票因子",
+      "羊群效应",
+      "前景理论",
+      "市场因素",
+      "启发式偏差"
+    ],
+    "filename": "journalpone0298797copy.pdf"
+  },
+  {
+    "Title": "Harmonizing MacroFinancial Factors and Twitter Sentiment Analysis in Forecasting Stock Market Trends",
+    "Keyword": [
+      "股票因子",
+      "Twitter情感分数",
+      "宏观经济指标",
+      "Twitter不确定性指数",
+      "股票市场数据",
+      "自然语言处理",
+      "梯度提升",
+      "决策树",
+      "随机森林"
+    ],
+    "filename": "HarmonizingMacroFinancialFactorsandTwitterSentimentAnalysisinForecastingStockMarketTrends.html.md"
+  }
+]

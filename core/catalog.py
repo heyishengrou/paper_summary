@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-从Markdown文件生成论文目录信息的脚本
-转换自 catalog.ipynb
-"""
 
 from openai import OpenAI
 import os
@@ -157,9 +153,10 @@ def main():
     """
     # 获取脚本所在目录
     script_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root_dir = os.path.dirname(script_dir)
     
     # 设置文件夹路径（相对于脚本位置）
-    my_folder = os.path.join(script_dir, "summary")
+    my_folder = os.path.join(project_root_dir, "data", "summary")
     raw_papers_data = []
     
     # 获取文件夹中的所有文件
@@ -181,7 +178,7 @@ def main():
     transformed_papers_data = transform_data_to_dicts(raw_papers_data)
 
     # 定义要创建的 JSON 文件名（相对于脚本位置）
-    output_json_file = os.path.join(script_dir, "summary", "papers_info.json")
+    output_json_file = os.path.join(project_root_dir, "data", "papers_info.json")
 
     # 调用保存函数来创建和保存文件
     create_and_save_json(transformed_papers_data, output_json_file)

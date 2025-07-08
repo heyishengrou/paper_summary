@@ -33,18 +33,13 @@ class PaperProcessor:
     def __init__(self, 
                  model: str,
                  api_key: str ,
-                 papers_folder: str = "papers",
-                 summary_folder: str = "summary",
-                 working_dir: Optional[str] = None):
+                 ):
         """
         初始化论文处理器
         
         Args:
             model: 模型名称deepseek或者gemini
             api_key: DeepSeek API密钥
-            papers_folder: 论文文件夹名称
-            summary_folder: 总结文件夹名称
-            working_dir: 工作目录（默认为脚本所在目录）
         """
         self.model = model
         if model == "deepseek":
@@ -56,10 +51,12 @@ class PaperProcessor:
         self.api_key = api_key
         
         # 设置工作目录和相关路径
-        self.working_dir = Path(working_dir) if working_dir else Path(__file__).parent
-        self.papers_folder = self.working_dir / papers_folder
-        self.summary_folder = self.working_dir / summary_folder
-        self.state_file = self.working_dir / f"{self.model}_login_state.json"
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        # 应该统一使用Path对象
+        self.project_root_dir = Path(os.path.dirname(script_dir))
+        self.papers_folder = self.project_root_dir / "data" / "papers"
+        self.summary_folder = self.project_root_dir / "data" / "summary"
+        self.state_file = self.project_root_dir / "data" / f"{self.model}_login_state.json"
         
         
         # 创建必要的文件夹
@@ -197,7 +194,7 @@ class PaperProcessor:
                 
                 input()  # 等待用户手动登录
                 
-                await context.storage_state(path=str(self.working_dir / f"{self.model}_login_state.json"))
+                await context.storage_state(path=str(self.project_root_dir/"data"/ f"{self.model}_login_state.json"))
                 await browser.close()
                 
                 print(f"--- 登录状态已保存到 '{self.state_file}' ---")
@@ -424,7 +421,7 @@ class PaperProcessor:
             
             if catalog_info and len(catalog_info) == 3:
                 ######################
-                self.check_redundant(self.working_dir / "papers_info.json",catalog_info)
+                self.check_redundant(self.project_root_dir/"data"/"papers_info.json",catalog_info)
             else:
                 print(f"生成 {file_path.name} 的目录信息失败")
                 print(catalog_info)
@@ -513,7 +510,8 @@ class PaperProcessor:
         formatted_summary = self.check_markdown_format(summary)
                 
         # 保存总结文件
-        summary_file = f"{article_path}.md".replace("papers/","summary/")
+        article_path = Path(article_path)
+        summary_file = self.summary_folder / f"{article_path.name}.md"
         try:
             with open(summary_file, 'w', encoding='utf-8') as f:
                 f.write(formatted_summary)
@@ -522,7 +520,7 @@ class PaperProcessor:
         except Exception as e:
             print(f"保存总结文件时发生错误: {e}")
         info = self.generate_catalog_info(summary_file)
-        json_file_path = self.working_dir / "papers_info.json"
+        json_file_path = self.project_root_dir/"data"/"papers_info.json"
         self.check_redundant(json_file_path,info)
 
 
@@ -587,5 +585,4 @@ if __name__ == "__main__":
     deepseek_api_key = os.getenv("DEEPSEEK_API_KEY")
     # 创建论文处理器实例
     processor = PaperProcessor("deepseek",deepseek_api_key)
-    # asyncio.run(processor.add_article("/Users/panwen/Desktop/PaperSummary/papers/2406.10811v1.pdf"))
-    asyncio.run(processor.add_article("/Users/panwen/Desktop/PaperSummary/papers/2406.10811v1.pdf"))
+    asyncio.run(processor.workflow())

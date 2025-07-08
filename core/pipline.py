@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 import os
 script_dir = os.path.dirname(os.path.abspath(__file__))
-STATE_FILE = os.path.join(script_dir, "deepseek_login_state.json")
+project_root_dir = os.path.dirname(script_dir)
+STATE_FILE = os.path.join(project_root_dir, "data", "deepseek_login_state.json")
 
 import asyncio
 
@@ -31,7 +32,7 @@ if __name__ == "__main__":
     script_dir = os.path.dirname(os.path.abspath(__file__))
     
     # 设置文件夹路径（相对于脚本位置）
-    my_folder = os.path.join(script_dir, "papers")
+    my_folder = os.path.join(project_root_dir, "data", "papers")
 
     file_list = get_files_in_folder_simple(my_folder)
     for i in range(len(file_list)):

@@ -43,7 +43,8 @@ def check_markdown(summary_text):
 async def deepseek_summary(file_path, prompt, deepthink=False,internet_search=False):
     async with async_playwright() as p:
         script_dir = os.path.dirname(os.path.abspath(__file__))
-        STATE_FILE = os.path.join(script_dir, "deepseek_login_state.json")
+        project_root_dir = os.path.dirname(script_dir)
+        STATE_FILE = os.path.join(project_root_dir, "data", "deepseek_login_state.json")
 
         browser = await p.chromium.launch(headless=False, slow_mo=500)
         page = await browser.new_page(storage_state=STATE_FILE)
@@ -82,9 +83,10 @@ async def deepseek_summary(file_path, prompt, deepthink=False,internet_search=Fa
 if __name__ == "__main__":
     # 获取脚本所在目录
     script_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root_dir = os.path.dirname(script_dir)
     
     # 设置文件夹路径（相对于脚本位置）
-    my_folder = os.path.join(script_dir, "papers")
+    my_folder = os.path.join(project_root_dir, "data", "papers")
 
     file_list = get_files_in_folder_simple(my_folder)
     for i in range(len(file_list)):
