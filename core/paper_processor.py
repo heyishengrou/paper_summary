@@ -253,7 +253,9 @@ class PaperProcessor:
     ## valuable
     async def chat_response(self, 
                             prompt: str,
-                            file_path: Path = None,                           
+                            file_path: Path = None,
+                            deepthink: bool = False,
+                            internet_search: bool = False,                           
                             ):
         """
         使用DeepSeek回答问题
@@ -287,6 +289,11 @@ class PaperProcessor:
                 page = await browser.new_page(storage_state=str(self.state_file))
                 
                 await page.goto(self.page_url)
+                if deepthink:
+                    await page.get_by_role("button", name="深度思考 (R1)").click()
+                if internet_search:
+                    await page.get_by_role("button", name="联网搜索").click()
+
                 if file_path is not None:               
                     # 上传文件
                     file_chooser = page.locator('input[type="file"]')
