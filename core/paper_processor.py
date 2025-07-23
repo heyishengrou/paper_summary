@@ -255,7 +255,7 @@ class PaperProcessor:
                             prompt: str,
                             file_path: Path = None,
                             deepthink: bool = False,
-                            internet_search: bool = False,                           
+                            internet_search: bool = False,                          
                             ):
         """
         使用DeepSeek回答问题
